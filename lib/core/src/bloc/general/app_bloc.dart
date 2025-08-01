@@ -17,38 +17,6 @@ class AppBloc extends DisposingBloc<AppEvent, AppState> {
     this.usernameCache
   }): super(
     AppState._(
-      todos: [
-        Todo(
-          id: "1",
-          title: "Complete onboarding screens",
-          desc: "Create UI and link with onboarding logic",
-          dueDate: DateTime(2025, 8, 2),
-          category: TodoCategory.work,
-          companyName: "ToDo Inc",
-          priority: TodoPriority.high,
-          status: false,
-        ),
-        Todo(
-          id: "2",
-          title: "Buy groceries",
-          desc: null,
-          dueDate: DateTime(2025, 8, 3),
-          category: TodoCategory.personal,
-          companyName: null,
-          priority: TodoPriority.medium,
-          status: true,
-        ),
-        Todo(
-          id: "3",
-          title: "Go jogging",
-          desc: "Jog for 30 minutes",
-          dueDate: DateTime(2025, 8, 4),
-          category: TodoCategory.school,
-          companyName: null,
-          priority: TodoPriority.low,
-          status: false,
-        ),
-      ],
     ),
 
   ){
@@ -108,11 +76,12 @@ class AppBloc extends DisposingBloc<AppEvent, AppState> {
     final todo = state.todos;
     if(todo != null){
       final index = getIndex(event.selectedIndex, state.todos);
+      print("selectedIndex = ${event.selectedIndex} and ${state.todos}");
       final updatedTodos = List<Todo>.from(todo);
       final oldTodo = updatedTodos[index];
       final updatedTodo = oldTodo.copyWith(status: true);
       updatedTodos[index] = updatedTodo;
-      emit(state._copyWith(todos: updatedTodos));
+      emit(state._copyWith(todos: updatedTodos, tag: "todoCompleted"));
     }
   }
   int getIndex(String id, List<Todo>? todos) {
@@ -120,7 +89,7 @@ class AppBloc extends DisposingBloc<AppEvent, AppState> {
     return todos.indexWhere((todo) => todo.id == id);
   }
   String getNextStringId(List<Todo>? todos) { // generate id
-    if (todos == null) return '1';
+    if (todos == null || todos.isEmpty) return '1';
 
     final maxId = todos
         .map((t) => int.tryParse(t.id) ?? 0)
@@ -129,8 +98,8 @@ class AppBloc extends DisposingBloc<AppEvent, AppState> {
     return (maxId + 1).toString();
   }
   void _onSetTodoModel(_SetTodoModel event, Emitter<AppState> emit){
-    final newTodo = Todo(
-      id: getNextStringId(state.todos),
+    final todo = Todo(
+      id: event.id ?? getNextStringId(state.todos),
       title: event.title,
       desc: event.desc,
       dueDate: event.dueDate,
@@ -138,11 +107,35 @@ class AppBloc extends DisposingBloc<AppEvent, AppState> {
       companyName: event.companyName,
       priority: event.priority
     );
-    final updatedTodo = List<Todo>.from(state.todos ?? [])..add(newTodo);
-    emit(state._copyWith(todos: updatedTodo, tag: "add_todos"));
+    if(event.id != null){
+      final index = getIndex(event.id!, state.todos);
+      print("selectedIndex = ${event.id} and ${state.todos}");
+      final updatedTodos = List<Todo>.from(state.todos ?? []);
+      final oldTodo = updatedTodos[index];
+      final updatedTodo = oldTodo.copyWith(
+          title: todo.title,
+          desc: todo.desc,
+          status: todo.status,
+          category: todo.category,
+          companyName: todo.companyName,
+          dueDate: todo.dueDate,
+          priority: todo.priority,
+      );
+      updatedTodos[index] = updatedTodo;
+      emit(state._copyWith(todos: updatedTodos, tag: "input_todos"));
+    }else{
+      final addNewTodo = List<Todo>.from(state.todos ?? [])..add(todo);
+      emit(state._copyWith(todos: addNewTodo, tag: "input_todos"));
+    }
+
   }
   void _onSetEditingTodo(_SetEditingTodo event, Emitter<AppState> emit) {
-    emit(state._copyWith(editingTodo: event.todo, tag: "go_to_add_page"));
+    if(event.isEditOrAdd){
+      emit(state._copyWith(editingTodo: event.todo, tag: "go_to_add_page"));
+    }else{
+      emit(state._copyWith(editingTodo: event.todo, tag: "go_to_detail_page"));
+    }
+
   }
   void _onClearToDo(_ClearEditingTodo event, Emitter<AppState> emit){
     emit(state._copyWith(editingTodo: null));

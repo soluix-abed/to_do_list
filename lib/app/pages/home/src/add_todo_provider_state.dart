@@ -14,6 +14,7 @@ class AddTodoProviderState extends ChangeNotifier{
   TodoCategory? category;
   String? companyName;
   TodoPriority? priority;
+  String? id;
   void setTitle(String val) {
     title = val;
     notifyListeners();
@@ -62,6 +63,7 @@ class AddTodoProviderState extends ChangeNotifier{
       dueDate = todo.dueDate;
       category = todo.category;
       priority = todo.priority;
+      id = todo.id;
     } else {
       titleController.clear();
       descController.clear();
@@ -70,7 +72,7 @@ class AddTodoProviderState extends ChangeNotifier{
       category = null;
       priority = null;
     }
-    notifyListeners();
+    // notifyListeners();
   }
 
   @override

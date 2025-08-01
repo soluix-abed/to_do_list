@@ -21,6 +21,7 @@ class Todo {
     String? title,
     TodoCategory? category,
     String? companyName,
+    String? desc,
     TodoPriority? priority,
     bool? status,
     DateTime? dueDate,
@@ -31,7 +32,9 @@ class Todo {
       dueDate: dueDate?? this.dueDate,
       category: category ?? this.category,
       priority: priority ?? this.priority,
-      status: status ?? this.status
+      status: status ?? this.status,
+      companyName: companyName ?? this.companyName,
+      desc: desc ?? this.desc
     );
   }
 }

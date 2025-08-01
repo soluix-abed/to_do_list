@@ -38,7 +38,7 @@ class AppState extends BlocState{
       errorTag: errorTag,
       todos: todos ?? this.todos,
       selectedTabIndex: selectedTabIndex ?? this.selectedTabIndex,
-      editingTodo: editingTodo ?? this.editingTodo
+      editingTodo: editingTodo
     );
   }
 }

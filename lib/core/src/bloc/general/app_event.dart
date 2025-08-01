@@ -8,9 +8,10 @@ abstract class AppEvent{
   factory AppEvent.setSelectedIndex({required String index}) => _SetSelectedIndex(index);
   factory AppEvent.deleteSelectedIndex({required String index}) => _DeleteSelectedIndex(index);
   factory AppEvent.updateSelectedIndex({required String index}) => _UpdateSelectedIndex(index);
-  factory AppEvent.setEditingTodo({required Todo? todo}) => _SetEditingTodo(todo);
+  factory AppEvent.setEditingTodo({required Todo? todo, required bool isEditOrAdd }) => _SetEditingTodo(todo, isEditOrAdd);
   factory AppEvent.clearEditingTodo() => const _ClearEditingTodo();
   factory AppEvent.setTodoModel({
+    String? id,
     required String title,
     String? desc,
     required DateTime dueDate,
@@ -18,6 +19,7 @@ abstract class AppEvent{
     String? companyName,
     required TodoPriority priority,
   }) => _SetTodoModel(
+    id,
     title,
     desc,
     dueDate,
@@ -59,7 +61,8 @@ class _UpdateSelectedIndex extends AppEvent{
   final String selectedIndex;
 }
 class _SetTodoModel extends AppEvent{
-  const _SetTodoModel(this.title, this.desc, this.dueDate, this.category, this.companyName, this.priority);
+  const _SetTodoModel(this.id, this.title, this.desc, this.dueDate, this.category, this.companyName, this.priority);
+  final String? id;
   final String title;
   final String? desc;
   final DateTime dueDate;
@@ -68,8 +71,9 @@ class _SetTodoModel extends AppEvent{
   final TodoPriority priority;
 }
 class _SetEditingTodo extends AppEvent {
-  const _SetEditingTodo(this.todo);
+  const _SetEditingTodo(this.todo, this.isEditOrAdd);
   final Todo? todo;
+  final bool isEditOrAdd;
 }
 
 class _ClearEditingTodo extends AppEvent{

@@ -8,6 +8,7 @@ class AppRoutes{
   static const landing = '/landing';
   static const home = '/home';
   static const addTodo = '/addTodo';
+  static const detailTodo = '/detailTodo';
 }
 
 class AppRouter{
@@ -15,11 +16,13 @@ class AppRouter{
     required WidgetBuilder rootBuilder,
     required WidgetBuilder homeBuilder,
     required WidgetBuilder addTodoBuilder,
+    required WidgetBuilder detailTodoBuilder,
     String initialLocation = '/',
 }): routes = {
     '/': rootBuilder,
     AppRoutes.home: homeBuilder,
-    AppRoutes.addTodo: addTodoBuilder
+    AppRoutes.addTodo: addTodoBuilder,
+    AppRoutes.detailTodo: detailTodoBuilder
   };
   static void forceNavigateToLanding(BuildContext context, {Object? arguments,}) {
     Navigator.of(context,).pushNamedAndRemoveUntil(

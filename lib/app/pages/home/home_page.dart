@@ -21,6 +21,10 @@ class HomePage extends StatelessWidget {
     print("masuk kesini ya");
     Navigator.of(context).pushNamed(AppRoutes.addTodo);
   }
+  void visitDetailTodo(BuildContext context){
+    print("masuk kesini ya");
+    Navigator.of(context).pushNamed(AppRoutes.detailTodo);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -33,16 +37,20 @@ class HomePage extends StatelessWidget {
         builder: (context, child){
           final navigateContext = context;
           return BlocListener<AppBloc, AppState>(
-            listener: (_, blocstate,) => blocstate.editingTodo,
+            listener: (_, blocstate,){
+              if(blocstate.tag == "go_to_add_page"){
+                visitAddTodo(context);
+              }else{
+                visitDetailTodo(context);
+              }
+            },
             listenWhen:(prevState, currState){
-              return currState.tag == "go_to_add_page";
+              return currState.tag == "go_to_add_page" || currState.tag == "go_to_detail_page";
             },
             child: ToDoScaffold(
               floatingActionButton: FloatingActionButton(
                 onPressed: (){
-                  context.read<AppBloc>().add(AppEvent.setEditingTodo(todo: null));
-                  // context.read<AppBloc>().add(AppEvent.clearEditingTodo());
-                  visitAddTodo(context);
+                  context.read<AppBloc>().add(AppEvent.setEditingTodo(todo: null, isEditOrAdd: true));
                 },
                 child: Icon(Icons.add),
               ),
@@ -142,14 +150,12 @@ class HomePage extends StatelessWidget {
                                   child: Card(
                                     child: ListTile(
                                       onTap: todo.status ? null : () {
+                                        context.read<AppBloc>().add(AppEvent.setEditingTodo(todo: todo, isEditOrAdd: false));
                                       },
                                       title: Text(todo.title, style: TextStyle(decoration: todo.status ? TextDecoration.lineThrough : TextDecoration.none),),
-                                      trailing: todo.status ? null :  PopupMenuButton<String>(onSelected: (value) async {
+                                      trailing: todo.status ? null :  PopupMenuButton<String>(onSelected: (value)  {
                                         if(value == 'edit'){
-                                          context.read<AppBloc>().add(AppEvent.setEditingTodo(todo: todo));
-                                          // Navigate
-                                          await Future.delayed(Duration.zero);
-                                          visitAddTodo(context);
+                                          context.read<AppBloc>().add(AppEvent.setEditingTodo(todo: todo, isEditOrAdd: true));
                                         }else if(value == 'delete'){
                                           showDeleteTodoAdaptiveDialog(
                                               context: context,
